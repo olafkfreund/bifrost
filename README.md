@@ -12,7 +12,7 @@ migration — with a pluggable, **air-gap-capable** multi-model LLM layer.
 [**Documentation & Showcase**](https://bitfrost.freundcloud.com/)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![Status: Active development](https://img.shields.io/badge/status-M2--M6%20complete-brightgreen)
+![Status: Active development](https://img.shields.io/badge/status-M2--M7%20complete-brightgreen)
 ![Built on](https://img.shields.io/badge/wraps-gh%20actions--importer%20%C2%B7%20GEI-2088FF)
 ![Editor](https://img.shields.io/badge/MCP-VS%20Code%20·%20Cursor%20·%20Claude-5A4FCF)
 
@@ -46,7 +46,7 @@ We **wrap** the official tools; we never reimplement their conversion logic.
   agent in VS Code (or Cursor / Claude Desktop / the Copilot coding agent) query the portfolio and
   convert a pipeline to a proposed workflow — review-first, with commit triple-gated. Open a legacy
   `azure-pipelines.yml`, ask once, get a reviewable GitHub workflow with its risks and manual
-  follow-ups spelled out.
+  follow-ups spelled out (`bifrost_convert` · `bifrost_runbook` · triple-gated `bifrost_commit`).
 - **Program on GitHub itself.** A dry-run plan for a dedicated repo + org Project (board / roadmap /
   KPIs), so the migration is tracked and reported on GitHub's own golden-path features.
 
@@ -80,6 +80,7 @@ design rationale) · rendered on the [docs site](https://bitfrost.freundcloud.co
 | **M4** Commit + PR | Push/migrate, manual-task checklists, PR automation | Done |
 | **M5** Validation | Sandbox trigger + run capture + parity diff | Done |
 | **M6** Compliance + Deploy | Attestation, audit pack, App auth, packaging, Entra SSO, multi-tenancy + RBAC | Done |
+| **M7** Enterprise config + multi-source | Secret-ref connections, LLM routing, many orgs, onboarding wizard, Jenkins + GitLab + Bitbucket adapters | Done |
 
 The end-to-end loop works against live Azure DevOps projects: audit a portfolio, convert a
 pipeline (real Importer dry-run + grounded LLM gap-fill, air-gap capable), review and approve in
@@ -87,13 +88,13 @@ the portal, open a PR, trigger the converted workflow in a sandbox, capture its 
 against the ADO baseline for smoke parity — then export a **signed, in-toto-inspired attestation**
 and a per-org **audit pack**. Deployable via [Docker Compose or Helm](deploy/), with **Entra ID
 SSO**, **per-tenant isolation + RBAC**, and a least-privilege **GitHub App** — all opt-in, so the
-air-gapped single-box path stays simple. The core platform (M2–M6) is complete; the M0/M1
-foundations tail remains.
+air-gapped single-box path stays simple. Sources now span Azure DevOps, Jenkins, GitLab, and
+Bitbucket behind one conformance-tested adapter seam. The core platform (M2–M7) is complete; the
+M0/M1 foundations tail remains.
 
-Most recent: a built-in **MCP server** brings the whole flow into the editor — `bifrost_convert`
-(convert a pipeline to a proposed workflow), `bifrost_runbook` (read the manual-task checklist),
-and a triple-gated `bifrost_commit` (open the PR for an approved proposal) — plus a **program board**
-that plans a dedicated repo + org Project (board / roadmap / KPIs) on GitHub itself. See the
+The migration is also programmable on GitHub itself: a **program board** provisions a dedicated
+repo + org Project (board / roadmap / KPIs), with the proposal lifecycle synced to the board's
+issue status and a one-click KPI + roadmap-snapshot export. See the
 [editor guide](https://bitfrost.freundcloud.com/mcp) and the
 [architecture doc](https://bitfrost.freundcloud.com/architecture).
 
