@@ -25,7 +25,7 @@ Program board: https://github.com/users/olafkfreund/projects/8
 | `migrate.sh` | Per project: create a public repo, seed the original ADO source, then run Bifrost convert → approve → commit to open the PRs (via a commit-enabled API on `:8097`, `BIFROST_COMMIT_LIVE`). |
 | `showcase-portal.mjs` | Playwright (`recordVideo`) walkthrough of the **live** portal — heatmap, program board (Board/Roadmap/Issues), forecast, readiness, the three-pane diff. |
 | `showcase-github.mjs` | Playwright tour of the public GitHub repos, PR diffs, and the board. |
-| `stitch.sh` / `fix_outro.sh` | ffmpeg: title/section/outro cards, lower-third captions, concat to the final 1280×720 MP4. |
+| `stitch.sh` | ffmpeg: title/section/outro cards, lower-third captions, concat to the final 1280×720 MP4. |
 
 The portal walkthrough drives the live API serving a merged 3-project portfolio
 (`BIFROST_PORTFOLIO`, pipeline ids set to names so converted workflow filenames are clean).
@@ -47,7 +47,7 @@ bash scripts/migrate.sh <Project> <repo-slug> <Pipeline-A> <Pipeline-B>
 asciinema rec --window-size 120x34 -c "bash scripts/term.sh" term.cast
 CHROME_BIN=$(command -v google-chrome) node scripts/showcase-portal.mjs
 CHROME_BIN=$(command -v google-chrome) node scripts/showcase-github.mjs
-bash scripts/stitch.sh && bash scripts/fix_outro.sh
+bash scripts/stitch.sh
 ```
 
 No secrets are committed; `BIFROST_COMMIT_LIVE` / `BIFROST_BOARD_LIVE` are opt-in, and the terminal
