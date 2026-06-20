@@ -1,8 +1,11 @@
 // Record a video walkthrough of the LIVE Bifrost portal for the showcase.
 // Drives system Chrome headless against the live portal (VITE_API=http -> :8099).
 import { chromium } from 'playwright-core'
-const BASE = process.env.SHOT_BASE ?? 'http://localhost:5173'
-const OUT = process.env.OUT_DIR ?? '/tmp/bifrost-show/vid-portal'
+// Port/paths come from the env (exported by config.sh) and fall back to the
+// recorded values, so this runs standalone or driven by the showcase config.
+const SHOW = process.env.SHOWCASE_DIR ?? '/tmp/bifrost-show'
+const BASE = process.env.SHOT_BASE ?? `http://localhost:${process.env.SHOWCASE_PORTAL_PORT ?? 5173}`
+const OUT = process.env.OUT_DIR ?? `${SHOW}/vid-portal`
 const SIZE = { width: 1280, height: 720 }
 const executablePath = process.env.CHROME_BIN
 

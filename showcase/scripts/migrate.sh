@@ -2,10 +2,10 @@
 # Create a public repo, seed the ADO source, then run Bifrost convert->approve->commit
 # for each pipeline (real PRs). One project per invocation.
 set -uo pipefail
-cd /mnt/data/Source-home/GitHub/Bifrost
-SHOW=/tmp/bifrost-show
+source "$(dirname "${BASH_SOURCE[0]}")/config.sh"
+cd "$REPO_ROOT"
 P="$1"; SLUG="$2"; shift 2; PIPES=("$@")
-REPO="olafkfreund/$SLUG"
+REPO="$OWNER/$SLUG"
 echo "############ $P -> $REPO ############"
 
 # 1. public repo + README
@@ -28,16 +28,16 @@ env -u BIFROST_PROJECT -u BIFROST_AUTH \
   BIFROST_CONVERT_LIVE=1 BIFROST_COMMIT_LIVE=1 \
   BIFROST_GH_REPO="$REPO" BIFROST_GH_BASE=main \
   BIFROST_DB="sqlite:///tmp/bifrost-commit-$SLUG.db" \
-  BIFROST_API_ADDR=127.0.0.1:8097 RUST_LOG=warn \
+  BIFROST_API_ADDR=127.0.0.1:$COMMIT_API_PORT RUST_LOG=warn \
   target/debug/bifrost-api >"$SHOW/commit-$SLUG.log" 2>&1 &
 APIPID=$!
 # poll health
 for i in $(seq 1 20); do
-  [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8097/api/health)" = "200" ] && break
+  [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$COMMIT_API_PORT/api/health)" = "200" ] && break
   sleep 1
 done
 
-C=http://127.0.0.1:8097
+C=http://127.0.0.1:$COMMIT_API_PORT
 for PL in "${PIPES[@]}"; do
   echo "== $PL =="
   curl -s -X POST "$C/api/pipelines/$PL/convert" -o /dev/null -w "  convert %{http_code}\n"
