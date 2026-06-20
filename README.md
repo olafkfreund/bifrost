@@ -46,7 +46,7 @@ We **wrap** the official tools; we never reimplement their conversion logic.
   agent in VS Code (or Cursor / Claude Desktop / the Copilot coding agent) query the portfolio and
   convert a pipeline to a proposed workflow — review-first, with commit triple-gated. Open a legacy
   `azure-pipelines.yml`, ask once, get a reviewable GitHub workflow with its risks and manual
-  follow-ups spelled out.
+  follow-ups spelled out (`bifrost_convert` · `bifrost_runbook` · triple-gated `bifrost_commit`).
 - **Program on GitHub itself.** A dry-run plan for a dedicated repo + org Project (board / roadmap /
   KPIs), so the migration is tracked and reported on GitHub's own golden-path features.
 
@@ -90,10 +90,9 @@ SSO**, **per-tenant isolation + RBAC**, and a least-privilege **GitHub App** —
 air-gapped single-box path stays simple. The core platform (M2–M6) is complete; the M0/M1
 foundations tail remains.
 
-Most recent: a built-in **MCP server** brings the whole flow into the editor — `bifrost_convert`
-(convert a pipeline to a proposed workflow), `bifrost_runbook` (read the manual-task checklist),
-and a triple-gated `bifrost_commit` (open the PR for an approved proposal) — plus a **program board**
-that plans a dedicated repo + org Project (board / roadmap / KPIs) on GitHub itself. See the
+The migration is also programmable on GitHub itself: a **program board** provisions a dedicated
+repo + org Project (board / roadmap / KPIs), with the proposal lifecycle synced to the board's
+issue status and a one-click KPI + roadmap-snapshot export. See the
 [editor guide](https://bitfrost.freundcloud.com/mcp) and the
 [architecture doc](https://bitfrost.freundcloud.com/architecture).
 

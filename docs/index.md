@@ -17,6 +17,11 @@ The bridge between worlds. Azure DevOps, Jenkins and GitLab → GitHub Actions m
 [See it in action](screenshots){: .btn .fs-5 .mb-4 .mb-md-0 .mr-2 }
 [View on GitHub](https://github.com/olafkfreund/bifrost){: .btn .fs-5 .mb-4 .mb-md-0 }
 
+**What's new — June 2026:** a GitHub-native [program board](mcp) (Board / Roadmap / Issues) with the
+proposal lifecycle synced to board status and a management KPI + roadmap export, plus a
+[full screencast of a real Azure DevOps migration](showcase). [Read the notes →](blog)
+{: .fs-3 .fw-300 .text-grey-dk-000 }
+
 ---
 
 [![The Bifrost portfolio heatmap — migration risk across an Azure DevOps org]({{ '/assets/screenshots/portfolio-heatmap.png' | relative_url }})](screenshots)
