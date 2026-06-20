@@ -476,6 +476,17 @@ impl DockerImporter {
                 .await
                 .unwrap_or_default();
             let converted_yaml = read_converted_workflow(&dir).await.unwrap_or_default();
+            // The Importer writes `error.txt` (and no workflow) when its dry-run
+            // could not convert a pipeline. Surface that as a hard failure rather
+            // than letting an empty converted workflow flow downstream and become
+            // an empty, falsely-green proposal (#292).
+            if converted_yaml.trim().is_empty() {
+                if let Some(err) = read_importer_error(&dir).await {
+                    return Err(Self::err(format!(
+                        "importer could not convert pipeline '{pipeline_id}': {err}"
+                    )));
+                }
+            }
             let gaps = parse_converted_workflow(&converted_yaml);
             let converted_ratio = converted_ratio(&converted_yaml, &gaps);
             return Ok(DryRunResult {
@@ -501,6 +512,19 @@ fn definition_id(config_json: &str) -> Option<String> {
         .take_while(|c| c.is_ascii_digit())
         .collect();
     (!id.is_empty()).then_some(id)
+}
+
+/// The Importer's captured failure for a pipeline it could not convert: it writes
+/// `error.txt` into the report dir instead of `.github/workflows/<name>.yml`.
+/// Returns the trimmed message when present and non-empty — this is what lets a
+/// caller tell "no workflow because the dry-run errored" apart from "empty
+/// workflow" (#292).
+async fn read_importer_error(dir: &std::path::Path) -> Option<String> {
+    let text = tokio::fs::read_to_string(dir.join("error.txt"))
+        .await
+        .ok()?;
+    let trimmed = text.trim();
+    (!trimmed.is_empty()).then(|| trimmed.to_string())
 }
 
 /// Read the first converted workflow under `<dir>/.github/workflows/`.
@@ -605,6 +629,38 @@ mod tests {
         assert_eq!(imp.image(), pin);
         assert_eq!(imp.image_digest().await.unwrap(), pin);
         std::env::remove_var("BIFROST_IMPORTER_IMAGE");
+    }
+
+    /// A pipeline report dir holding only `error.txt` (the Importer could not
+    /// convert it) must surface the failure, not yield an empty proposal (#292).
+    #[tokio::test]
+    async fn error_txt_only_report_surfaces_the_failure() {
+        // Fixture: <tmp>/<unique>/11/error.txt, no converted workflow.
+        let pipelines_dir = std::env::temp_dir().join(format!(
+            "bifrost-importer-test-{}-{}",
+            std::process::id(),
+            "err"
+        ));
+        let report = pipelines_dir.join("11");
+        tokio::fs::create_dir_all(&report).await.unwrap();
+        tokio::fs::write(
+            report.join("error.txt"),
+            "Unable to locate credentials for github.com",
+        )
+        .await
+        .unwrap();
+
+        let imp = DockerImporter::new("contoso", "proj");
+        let result = imp.read_pipeline(&pipelines_dir, "11").await;
+        tokio::fs::remove_dir_all(&pipelines_dir).await.ok();
+
+        let err = result.expect_err("error.txt must surface as a conversion failure");
+        let msg = err.to_string();
+        assert!(
+            msg.contains("could not convert pipeline '11'"),
+            "got: {msg}"
+        );
+        assert!(msg.contains("Unable to locate credentials"), "got: {msg}");
     }
 
     /// Live: pull-and-run the image. Skipped by default (needs Docker + creds).
