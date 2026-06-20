@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
-S=/tmp/bifrost-show; C=$S/clips; mkdir -p "$C"
-F=/nix/store/s0v7cizdm8c5d3v1z9467lw33q1ksq44-dejavu-fonts-minimal-2.37/share/fonts/truetype/DejaVuSans.ttf
+source "$(dirname "${BASH_SOURCE[0]}")/config.sh"
+S="$SHOW"; C=$S/clips; mkdir -p "$C"   # SHOW, font, and palette come from config.sh
+F="$FONT"
 PORTAL=$(ls $S/vid-portal/*.webm | head -1)
 GITHUB=$(ls $S/vid-github/*.webm | head -1)
-BG=0x1d2021; YEL=0xfabd2f; FG=0xebdbb2; AQUA=0x8ec07c; GRAY=0x928374
 R=30; SAR="anullsrc=r=44100:cl=stereo"
 VENC=(-c:v libx264 -pix_fmt yuv420p -r $R -preset medium -crf 20 -c:a aac -shortest -movflags +faststart)
 
@@ -40,11 +40,12 @@ echo "6/8 sec3";  card $C/05.mp4 2.6 "3 — The result" "Public on GitHub — re
 echo "7/8 github";clip $C/06.mp4 "$GITHUB" 2.0 "Bifrost-opened PRs · converted workflows · public program board"
 # outro card — 4 centered lines (custom y/size/colour, so built inline rather than via card())
 echo "8/8 outro"
+repos_line=$(printf '%s   ' "${REPOS[@]}"); repos_line=${repos_line%   }
 of="color=c=$BG:s=1280x720:r=$R:d=8"
 of="$of,$(dt 'Review it yourself' '(w-text_w)/2' 250 84 $YEL)"
-of="$of,$(dt '3 public repositories under github.com/olafkfreund' '(w-text_w)/2' 384 30 $FG)"
-of="$of,$(dt 'contoso-payments   northwind-logistics   fabrikam-identity' '(w-text_w)/2' 430 30 $AQUA)"
-of="$of,$(dt 'program board  github.com/users/olafkfreund/projects/8' '(w-text_w)/2' 480 26 $GRAY)"
+of="$of,$(dt "3 public repositories under github.com/$OWNER" '(w-text_w)/2' 384 30 $FG)"
+of="$of,$(dt "$repos_line" '(w-text_w)/2' 430 30 $AQUA)"
+of="$of,$(dt "program board  $BOARD_URL" '(w-text_w)/2' 480 26 $GRAY)"
 ffmpeg -y -f lavfi -i "$of" -f lavfi -i "$SAR" "${VENC[@]}" -t 8 $C/07.mp4 >/dev/null 2>&1
 
 ls -1 $C/0?.mp4 | sed "s/^/file '/;s/$/'/" > $C/list.txt

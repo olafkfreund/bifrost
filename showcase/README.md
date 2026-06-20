@@ -21,6 +21,7 @@ Program board: https://github.com/users/olafkfreund/projects/8
 
 | Script | Role |
 |---|---|
+| `config.sh` | Shared config sourced by the shell scripts (and exported to the `.mjs` recorders): GitHub owner, repo slugs, board number, ports, work dir, caption font, palette, and the repo root. Every value honours an env override and defaults to what was recorded, so re-targeting the demo is a one-file edit. |
 | `term.sh` | The narrated terminal session (real `bifrost audit`, converted-workflow view, `gh pr list`). Recorded with `asciinema rec --window-size 120x34`, rendered to GIF with `agg`. |
 | `migrate.sh` | Per project: create a public repo, seed the original ADO source, then run Bifrost convert → approve → commit to open the PRs (via a commit-enabled API on `:8097`, `BIFROST_COMMIT_LIVE`). |
 | `showcase-portal.mjs` | Playwright (`recordVideo`) walkthrough of the **live** portal — heatmap, program board (Board/Roadmap/Issues), forecast, readiness, the three-pane diff. |
